@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lumina — Modern Design System</title>
+<style>
+/* ===== CSS 变量系统 ===== */
+:root {
+  --primary: #3b82f6;
+  --primary-dark: #2563eb;
+  --primary-light: #60a5fa;
+  --primary-glow: rgba(59,130,246,0.25);
+  --bg-main: #fafbfc;
+  --bg-secondary: #f8fafc;
+  --glass-bg: rgba(255,255,255,0.72);
+  --glass-bg-heavy: rgba(255,255,255,0.88);
+  --glass-border: rgba(255,255,255,0.6);
+  --border-light: rgba(203,213,225,0.5);
+  --text-primary: #1e293b;
+  --text-secondary: #475569;
+  --text-muted: #94a3b8;
+  --shadow-sm: 0 2px 8px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.04);
+  --shadow-md: 0 8px 24px rgba(0,0,0,0.08), 0 2px 8px rgba(0,0,0,0.05);
+  --shadow-lg: 0 20px 48px rgba(0,0,0,0.1), 0 8px 16px rgba(0,0,0,0.06);
+  --shadow-blue: 0 8px 24px rgba(59,130,246,0.2);
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-fast: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ===== 全局重置 ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg-main);
+  color: var(--text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ===== 自定义滚动条 ===== */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.4); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(100,116,139,0.6); }
+
+/* ===== 动态背景 ===== */
+.bg-canvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(72px);
+  opacity: 0.28;
+}
+.orb-1 {
+  width: 520px; height: 520px;
+  background: radial-gradient(circle, #818cf8, #3b82f6);
+  top: -120px; left: -80px;
+  animation: float1 20s ease-in-out infinite;
+}
+.orb-2 {
+  width: 440px; height: 440px;
+  background: radial-gradient(circle, #34d399, #06b6d4);
+  bottom: 80px; right: -60px;
+  animation: float2 24s ease-in-out infinite;
+}
+.orb-3 {
+  width: 360px; height: 360px;
+  background: radial-gradient(circle, #fb923c, #f43f5e);
+  top: 50%; left: 55%;
+  animation: float3 18s ease-in-out infinite;
+}
+@keyframes float1 { 0%,100%{transform:translate(0,0) scale(1)} 33%{transform:translate(60px,40px) scale(1.08)} 66%{transform:translate(-30px,60px) scale(0.95)} }
+@keyframes float2 { 0%,100%{transform:translate(0,0) scale(1)} 40%{transform:translate(-50px,-40px) scale(1.1)} 70%{transform:translate(40px,-20px) scale(0.92)} }
+@keyframes float3 { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(-60px,50px) scale(1.12)} }
+
+/* ===== 入场动画 ===== */
+@keyframes fadeInUp { from{opacity:0;transform:translateY(28px)} to{opacity:1;transform:translateY(0)} }
+@keyframes fadeInLeft { from{opacity:0;transform:translateX(-28px)} to{opacity:1;transform:translateX(0)} }
+@keyframes fadeInRight { from{opacity:0;transform:translateX(28px)} to{opacity:1;transform:translateX(0)} }
+@keyframes scaleIn { from{opacity:0;transform:scale(0.88)} to{opacity:1;transform:scale(1)} }
+@keyframes rotateIn { from{opacity:0;transform:rotate(-180deg) scale(0.5)} to{opacity:1;transform:rotate(0deg) scale(1)} }
+@keyframes shimmer { from{transform:translateX(-100%)} to{transform:translateX(200%)} }
+@keyframes pulse-ring { 0%{transform:scale(0.95);opacity:0.7} 50%{transform:scale(1.05);opacity:1} 100%{transform:scale(0.95);opacity:0.7} }
+@keyframes badge-bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-3px)} }
+
+.anim-delay-1 { animation: fadeInUp 0.7s cubic-bezier(0.22,1,0.36,1) 0.1s both; }
+.anim-delay-2 { animation: fadeInUp 0.7s cubic-bezier(0.22,1,0.36,1) 0.2s both; }
+.anim-delay-3 { animation: fadeInUp 0.7s cubic-bezier(0.22,1,0.36,1) 0.3s both; }
+.anim-delay-4 { animation: fadeInUp 0.7s cubic-bezier(0.22,1,0.36,1) 0.4s both; }
+.anim-delay-5 { animation: fadeInLeft 0.7s cubic-bezier(0.22,1,0.36,1) 0.5s both; }
+.anim-delay-6 { animation: fadeInRight 0.7s cubic-bezier(0.22,1,0.36,1) 0.5s both; }
+.anim-scale { animation: scaleIn 0.6s cubic-bezier(0.22,1,0.36,1) 0.6s both; }
+
+/* ===== 顶部导航 ===== */
+.navbar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 1000;
+  background: rgba(255,255,255,0.85);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(203,213,225,0.35);
+  animation: fadeInUp 0.6s cubic-bezier(0.22,1,0.36,1) both;
+}
+.navbar-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 2rem;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+.brand-logo {
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  animation: rotateIn 0.8s cubic-bezier(0.22,1,0.36,1) 0.2s both;
+  box-shadow: 0 4px 12px rgba(59,130,246,0.3);
+}
+.brand-logo svg { width: 20px; height: 20px; fill: white; }
+.brand-name {
+  font-size: 17px;
+  font-weight: 700;
+  background: linear-gradient(135deg, #1e293b, #3b82f6);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: -0.3px;
+}
+.brand-tag {
+  font-size: 10px;
+  font-weight: 600;
+  color: white;
+  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+  padding: 2px 7px;
+  border-radius: 20px;
+  letter-spacing: 0.3px;
+  animation: badge-bounce 3s ease-in-out 1.5s infinite;
+}
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: var(--transition-fast);
+  text-decoration: none;
+  color: var(--text-secondary);
+  background: transparent;
+}
+.nav-btn:hover { background: rgba(241,245,249,0.8); color: var(--text-primary); transform: translateY(-1px); }
+.nav-btn-primary {
+  background: linear-gradient(135deg, #3b82f6, #2563eb);
+  color: white;
+  border-color: transparent;
+  box-shadow: var(--shadow-blue);
+}
+.nav-btn-primary:hover { background: linear-gradient(135deg, #60a5fa, #3b82f6); color: white; transform: translateY(-2px); box-shadow: 0 12px 28px rgba(59,130,246,0.3); }
+.nav-icon-btn {
+  width: 36px; height: 36px;
+  border-radius: 9px;
+  border: 1px solid var(--border-light);
+  background: var(--glass-bg);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  color: var(--text-secondary);
+  transition: var(--transition-fast);
+}
+.nav-icon-btn:hover { background: white; color: var(--primary); transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+.nav-icon-btn svg { width: 16px; height: 16px; }
+
+/* ===== 主体内容 ===== */
+.main {
+  position: relative;
+  z-index: 1;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 88px 2rem 4rem;
+}
+
+/* ===== 页头区域 ===== */
+.hero {
+  text-align: center;
+  padding: 3rem 0 2.5rem;
+}
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  background: rgba(59,130,246,0.08);
+  border: 1px solid rgba(59,130,246,0.2);
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--primary);
+  margin-bottom: 1.2rem;
+  letter-spacing: 0.2px;
+}
+.hero-badge::before {
+  content: '';
+  width: 6px; height: 6px;
+  background: var(--primary);
+  border-radius: 50%;
+  animation: pulse-ring 2s ease-in-out infinite;
+}
+.hero h1 {
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -1px;
+  background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 40%, #3b82f6 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 1rem;
+}
+.hero p {
+  font-size: 1.05rem;
+  color: var(--text-secondary);
+  max-width: 520px;
+  margin: 0 auto 2rem;
+  line-height: 1.7;
+}
+.hero-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* ===== 按钮系统 ===== */
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 24px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: var(--transition);
+  overflow: hidden;
+  text-decoration: none;
+  white-space: nowrap;
+  user-select: none;
+}
+.btn:active { transform: scale(0.98) !important; }
+
+/* 光泽扫过 */
+.btn::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -75%;
+  width: 50%;
+  height: 200%;
+  background: linear-gradient(105deg, transparent, rgba(255,255,255,0.35), transparent);
+  transform: skewX(-15deg);
+  transition: none;
+  pointer-events: none;
+}
+.btn:hover::before { animation: shimmer 0.5s ease forwards; }
+
+/* 涟漪效果 */
+.btn::after {
+  content: '';
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 0; height: 0;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.3);
+  transform: translate(-50%,-50%);
+  transition: width 0.4s ease, height 0.4s ease, opacity 0.4s ease;
+  opacity: 0;
+  pointer-events: none;
+}
+.btn:active::after { width: 200px; height: 200px; opacity: 0; }
+
+.btn-primary {
+  background: linear-gradient(135deg, #3b82f6, #2563eb);
+  color: white;
+  box-shadow: 0 4px 14px rgba(59,130,246,0.35), 0 1px 3px rgba(59,130,246,0.2);
+}
+.btn-primary:hover { background: linear-gradient(135deg, #60a5fa, #3b82f6); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(59,130,246,0.4); }
+
+.btn-secondary {
+  background: rgba(255,255,255,0.8);
+  color: var(--text-primary);
+  border-color: var(--border-light);
+  box-shadow: var(--shadow-sm);
+  backdrop-filter: blur(8px);
+}
+.btn-secondary:hover { background: white; transform: translateY(-2px); box-shadow: var(--shadow-md); border-color: rgba(148,163,184,0.7); }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-secondary);
+  border-color: var(--border-light);
+}
+.btn-ghost:hover { background: rgba(241,245,249,0.8); color: var(--text-primary); transform: translateY(-2px); }
+
+.btn-sm { padding: 8px 16px; font-size: 13px; border-radius: 9px; }
+.btn-lg { padding: 14px 32px; font-size: 16px; border-radius: 14px; }
+
+.btn svg, .btn-icon { width: 16px; height: 16px; flex-shrink: 0; }
+
+/* ===== 卡片网格 ===== */
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+/* ===== 玻璃卡片 ===== */
+.card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  padding: 1.75rem;
+  box-shadow: var(--shadow-md);
+  transition: var(--transition);
+  position: relative;
+  overflow: hidden;
+}
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.3) 0%, transparent 60%);
+  pointer-events: none;
+  border-radius: inherit;
+}
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+  border-color: rgba(255,255,255,0.8);
+}
+.card-icon {
+  width: 44px; height: 44px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 1rem;
+  transition: var(--transition);
+}
+.card:hover .card-icon { transform: scale(1.1) rotate(-5deg); }
+.card-icon-blue { background: linear-gradient(135deg, rgba(59,130,246,0.15), rgba(59,130,246,0.08)); color: var(--primary); }
+.card-icon-purple { background: linear-gradient(135deg, rgba(139,92,246,0.15), rgba(139,92,246,0.08)); color: #8b5cf6; }
+.card-icon-green { background: linear-gradient(135deg, rgba(16,185,129,0.15), rgba(16,185,129,0.08)); color: #10b981; }
+.card-icon-orange { background: linear-gradient(135deg, rgba(249,115,22,0.15), rgba(249,115,22,0.08)); color: #f97316; }
+.card-icon-pink { background: linear-gradient(135deg, rgba(236,72,153,0.15), rgba(236,72,153,0.08)); color: #ec4899; }
+.card-icon-teal { background: linear-gradient(135deg, rgba(20,184,166,0.15), rgba(20,184,166,0.08)); color: #14b8a6; }
+.card-icon svg { width: 22px; height: 22px; }
+
+.card-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+  display: flex; align-items: center; gap: 8px;
+}
+.card-desc {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin-bottom: 1.2rem;
+}
+.card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(203,213,225,0.3);
+}
+.metric {
+  font-size: 28px;
+  font-weight: 800;
+  background: linear-gradient(135deg, #1e293b, #3b82f6);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.metric-label { font-size: 12px; color: var(--text-muted); font-weight: 500; }
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.badge-success { background: rgba(16,185,129,0.1); color: #059669; }
+.badge-warning { background: rgba(245,158,11,0.1); color: #d97706; }
+.badge-info { background: rgba(59,130,246,0.1); color: var(--primary); }
+
+/* ===== 输入框 ===== */
+.input-group {
+  position: relative;
+  margin-bottom: 1.2rem;
+}
+.input-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 7px;
+}
+.input-wrap {
+  position: relative;
+}
+.input-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  pointer-events: none;
+}
+.input-icon svg { width: 16px; height: 16px; }
+input[type=text], input[type=email], input[type=password], textarea, select {
+  width: 100%;
+  padding: 11px 14px 11px 40px;
+  background: rgba(255,255,255,0.72);
+  border: 1px solid rgba(203,213,225,0.6);
+  border-radius: 11px;
+  font-size: 14px;
+  color: var(--text-primary);
+  transition: var(--transition);
+  outline: none;
+  backdrop-filter: blur(8px);
+}
+input[type=text]:focus, input[type=email]:focus, input[type=password]:focus, textarea:focus, select:focus {
+  background: rgba(255,255,255,0.92);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(59,130,246,0.18), var(--shadow-sm);
+  transform: translateY(-2px);
+}
+input::placeholder, textarea::placeholder { color: var(--text-muted); font-size: 13px; }
+.input-hint {
+  position: absolute;
+  right: 12px; bottom: 10px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: rgba(241,245,249,0.8);
+  padding: 2px 7px;
+  border-radius: 5px;
+  pointer-events: none;
+}
+textarea { min-height: 90px; resize: vertical; padding-top: 12px; }
+
+/* ===== 状态提示 ===== */
+.alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: 13px;
+  font-size: 13px;
+  line-height: 1.5;
+  margin-bottom: 12px;
+  border: 1px solid transparent;
+  backdrop-filter: blur(8px);
+}
+.alert svg { width: 18px; height: 18px; flex-shrink: 0; margin-top: 1px; }
+.alert-icon-wrap { flex-shrink: 0; }
+.alert-title { font-weight: 700; margin-bottom: 2px; font-size: 13px; }
+.alert-success { background: rgba(16,185,129,0.08); border-color: rgba(16,185,129,0.25); color: #065f46; }
+.alert-warning { background: rgba(245,158,11,0.08); border-color: rgba(245,158,11,0.25); color: #92400e; }
+.alert-error { background: rgba(239,68,68,0.08); border-color: rgba(239,68,68,0.25); color: #991b1b; }
+
+/* ===== 分隔标题 ===== */
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 2.5rem 0 1.2rem;
+}
+.section-header h2 {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-primary);
+  letter-spacing: -0.3px;
+  white-space: nowrap;
+}
+.section-header::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(203,213,225,0.6), transparent);
+}
+.section-tag {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--primary);
+  background: rgba(59,130,246,0.08);
+  padding: 3px 9px;
+  border-radius: 20px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+/* ===== 进度条 ===== */
+.progress-wrap { margin-bottom: 14px; }
+.progress-header { display: flex; justify-content: space-between; margin-bottom: 7px; }
+.progress-name { font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+.progress-val { font-size: 12px; font-weight: 700; color: var(--text-primary); }
+.progress-bar {
+  height: 7px;
+  background: rgba(203,213,225,0.35);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  border-radius: 10px;
+  transition: width 1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.fill-blue { background: linear-gradient(90deg, #3b82f6, #8b5cf6); }
+.fill-green { background: linear-gradient(90deg, #10b981, #06b6d4); }
+.fill-orange { background: linear-gradient(90deg, #f97316, #ef4444); }
+
+/* ===== 切换开关 ===== */
+.toggle-list { display: flex; flex-direction: column; gap: 14px; }
+.toggle-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  background: rgba(255,255,255,0.55);
+  border: 1px solid rgba(203,213,225,0.4);
+  border-radius: 12px;
+  transition: var(--transition-fast);
+}
+.toggle-item:hover { background: rgba(255,255,255,0.8); }
+.toggle-info { flex: 1; }
+.toggle-name { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+.toggle-desc { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.switch {
+  position: relative;
+  width: 44px; height: 24px;
+  flex-shrink: 0;
+}
+.switch input { opacity: 0; width: 0; height: 0; }
+.switch-track {
+  position: absolute;
+  inset: 0;
+  background: rgba(203,213,225,0.6);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.switch-track::before {
+  content: '';
+  position: absolute;
+  width: 18px; height: 18px;
+  left: 3px; top: 3px;
+  background: white;
+  border-radius: 50%;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  transition: var(--transition);
+}
+.switch input:checked + .switch-track { background: var(--primary); }
+.switch input:checked + .switch-track::before { transform: translateX(20px); }
+
+/* ===== 统计卡片 ===== */
+.stat-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  padding: 1.5rem;
+  box-shadow: var(--shadow-md);
+  transition: var(--transition);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.stat-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+.stat-icon {
+  width: 50px; height: 50px;
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.stat-icon svg { width: 24px; height: 24px; }
+.stat-info { flex: 1; min-width: 0; }
+.stat-value { font-size: 26px; font-weight: 800; color: var(--text-primary); line-height: 1; margin-bottom: 4px; }
+.stat-label { font-size: 12px; color: var(--text-muted); font-weight: 500; }
+.stat-change { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 20px; }
+.change-up { background: rgba(16,185,129,0.1); color: #059669; }
+.change-down { background: rgba(239,68,68,0.1); color: #dc2626; }
+
+/* ===== 控制中心 ===== */
+.control-center {
+  text-align: center;
+  padding: 2rem 0;
+}
+.btn-group {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+
+/* ===== 模态框 ===== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15,23,42,0.5);
+  backdrop-filter: blur(6px);
+  z-index: 2000;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal {
+  background: rgba(255,255,255,0.95);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.7);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 32px 80px rgba(0,0,0,0.2);
+  padding: 2rem;
+  width: 90%;
+  max-width: 420px;
+  transform: scale(0.9) translateY(20px);
+  transition: transform 0.35s cubic-bezier(0.22,1,0.36,1);
+}
+.modal-overlay.open .modal { transform: scale(1) translateY(0); }
+.modal-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 1.2rem;
+}
+.modal-title { font-size: 17px; font-weight: 800; color: var(--text-primary); }
+.modal-close {
+  width: 30px; height: 30px;
+  border-radius: 8px;
+  border: 1px solid var(--border-light);
+  background: rgba(241,245,249,0.8);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  color: var(--text-secondary);
+  transition: var(--transition-fast);
+}
+.modal-close:hover { background: rgba(239,68,68,0.08); color: #ef4444; }
+.modal-close svg { width: 14px; height: 14px; }
+.modal-body { font-size: 14px; color: var(--text-secondary); line-height: 1.7; margin-bottom: 1.5rem; }
+.modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+
+/* ===== 图表迷你 ===== */
+.mini-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  height: 48px;
+}
+.mini-bar {
+  flex: 1;
+  border-radius: 4px 4px 0 0;
+  background: linear-gradient(180deg, rgba(59,130,246,0.5), rgba(59,130,246,0.2));
+  transition: var(--transition);
+  cursor: pointer;
+}
+.mini-bar:hover { background: linear-gradient(180deg, #3b82f6, rgba(59,130,246,0.4)); transform: scaleY(1.1); transform-origin: bottom; }
+.mini-bar.active { background: linear-gradient(180deg, #3b82f6, rgba(59,130,246,0.6)); }
+
+/* ===== 标签页 ===== */
+.tabs {
+  display: flex;
+  gap: 4px;
+  background: rgba(241,245,249,0.7);
+  padding: 4px;
+  border-radius: 11px;
+  margin-bottom: 1.5rem;
+  backdrop-filter: blur(8px);
+}
+.tab {
+  flex: 1;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: var(--transition-fast);
+  text-align: center;
+  border: none;
+  background: transparent;
+}
+.tab.active {
+  background: white;
+  color: var(--text-primary);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+.tab:hover:not(.active) { color: var(--text-primary); }
+
+/* ===== 用户头像列表 ===== */
+.avatar-stack { display: flex; }
+.avatar {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  border: 2px solid white;
+  margin-right: -8px;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+  color: white;
+}
+
+/* ===== 响应式 ===== */
+@media(max-width: 768px) {
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  .navbar-inner { padding: 0 1rem; }
+  .main { padding: 76px 1rem 3rem; }
+  .hero h1 { font-size: 1.8rem; }
+  .hero-actions { flex-direction: column; align-items: center; }
+  .btn-group { flex-direction: column; align-items: center; }
+  .nav-btn span { display: none; }
+  .brand-tag { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- 动态背景 -->
+<div class="bg-canvas" aria-hidden="true">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+
+<!-- 顶部导航 -->
+<nav class="navbar" role="banner">
+  <div class="navbar-inner">
+    <a class="brand" href="#">
+      <div class="brand-logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      </div>
+      <span class="brand-name">Lumina</span>
+      <span class="brand-tag">BETA</span>
+    </a>
+    <div class="nav-actions">
+      <button class="nav-btn nav-btn-primary" onclick="openModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+        <span>下载</span>
+      </button>
+      <button class="nav-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 00-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0020 4.77 5.07 5.07 0 0019.91 1S18.73.65 16 2.48a13.38 13.38 0 00-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 005 4.77a5.44 5.44 0 00-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 009 18.13V22"/></svg>
+        <span>开源</span>
+      </button>
+      <button class="nav-icon-btn" aria-label="设置">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14M12 2v2M12 20v2M2 12h2M20 12h2"/></svg>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- 主体 -->
+<main class="main">
+
+  <!-- 英雄区域 -->
+  <section class="hero anim-delay-1">
+    <div class="hero-badge">全新设计系统</div>
+    <h1>精心打磨的<br>现代 UI 体验</h1>
+    <p>融合玻璃拟态美学与流畅动画系统，为您的产品注入轻盈、通透、专业的视觉质感。</p>
+    <div class="hero-actions">
+      <button class="btn btn-primary btn-lg" onclick="openModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:18px;height:18px"><path d="M5 3l14 9-14 9V3z"/></svg>
+        快速开始
+      </button>
+      <button class="btn btn-secondary btn-lg">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg>
+        查看文档
+      </button>
+      <button class="btn btn-ghost btn-lg">了解更多 →</button>
+    </div>
+  </section>
+
+  <!-- 统计卡片 -->
+  <div class="grid-3 anim-delay-2">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:linear-gradient(135deg,rgba(59,130,246,0.12),rgba(59,130,246,0.06))">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+      </div>
+      <div class="stat-info">
+        <div class="stat-value">12,480</div>
+        <div class="stat-label">活跃用户</div>
+      </div>
+      <span class="stat-change change-up">↑ 18%</span>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:linear-gradient(135deg,rgba(16,185,129,0.12),rgba(16,185,129,0.06))">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+      </div>
+      <div class="stat-info">
+        <div class="stat-value">$86.2K</div>
+        <div class="stat-label">月度收益</div>
+      </div>
+      <span class="stat-change change-up">↑ 24%</span>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:linear-gradient(135deg,rgba(249,115,22,0.12),rgba(249,115,22,0.06))">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      </div>
+      <div class="stat-info">
+        <div class="stat-value">98.6%</div>
+        <div class="stat-label">用户满意度</div>
+      </div>
+      <span class="stat-change change-down">↓ 0.3%</span>
+    </div>
+  </div>
+
+  <!-- 功能卡片 -->
+  <div class="section-header anim-delay-3">
+    <h2>核心功能</h2>
+    <span class="section-tag">Features</span>
+  </div>
+
+  <div class="grid-3 anim-delay-3">
+    <div class="card">
+      <div class="card-icon card-icon-blue">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+      </div>
+      <div class="card-title">布局系统</div>
+      <div class="card-desc">基于 CSS Grid 和 Flexbox 的完整响应式布局，支持自动适配各种屏幕尺寸。</div>
+      <div class="mini-chart">
+        <div class="mini-bar active" style="height:60%"></div>
+        <div class="mini-bar" style="height:80%"></div>
+        <div class="mini-bar" style="height:45%"></div>
+        <div class="mini-bar" style="height:90%"></div>
+        <div class="mini-bar" style="height:65%"></div>
+        <div class="mini-bar" style="height:75%"></div>
+        <div class="mini-bar" style="height:55%"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-icon card-icon-purple">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg>
+      </div>
+      <div class="card-title">动画系统</div>
+      <div class="card-desc">精心设计的 cubic-bezier 缓动函数，打造自然流畅的交互反馈体验。</div>
+      <div class="card-footer">
+        <div>
+          <div class="metric">28+</div>
+          <div class="metric-label">动画预设</div>
+        </div>
+        <span class="badge badge-success">✓ 生产就绪</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-icon card-icon-green">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </div>
+      <div class="card-title">安全架构</div>
+      <div class="card-desc">企业级安全方案，内置身份验证、权限管理和数据加密保护机制。</div>
+      <div class="card-footer">
+        <div class="avatar-stack">
+          <div class="avatar" style="background:linear-gradient(135deg,#3b82f6,#8b5cf6)">A</div>
+          <div class="avatar" style="background:linear-gradient(135deg,#10b981,#06b6d4)">B</div>
+          <div class="avatar" style="background:linear-gradient(135deg,#f97316,#ef4444)">C</div>
+        </div>
+        <span class="badge badge-info">SOC 2</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 表单 + 设置 -->
+  <div class="section-header anim-delay-4">
+    <h2>组件演示</h2>
+    <span class="section-tag">Components</span>
+  </div>
+
+  <div class="grid-2 anim-delay-4">
+    <!-- 表单卡片 -->
+    <div class="card">
+      <div class="card-title">
+        <div class="card-icon card-icon-blue" style="width:32px;height:32px;border-radius:9px;margin:0">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        </div>
+        快速注册
+      </div>
+
+      <div class="tabs">
+        <button class="tab active">个人账户</button>
+        <button class="tab">企业账户</button>
+        <button class="tab">开发者</button>
+      </div>
+
+      <div class="input-group">
+        <label class="input-label">用户名</label>
+        <div class="input-wrap">
+          <span class="input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+          <input type="text" placeholder="输入您的用户名">
+          <span class="input-hint">必填</span>
+        </div>
+      </div>
+      <div class="input-group">
+        <label class="input-label">邮箱地址</label>
+        <div class="input-wrap">
+          <span class="input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></span>
+          <input type="email" placeholder="name@example.com">
+          <span class="input-hint">工作邮箱</span>
+        </div>
+      </div>
+      <div class="input-group">
+        <label class="input-label">补充说明</label>
+        <div class="input-wrap">
+          <span class="input-icon" style="top:16px;transform:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></span>
+          <textarea placeholder="简要描述您的使用场景..."></textarea>
+          <span class="input-hint" style="bottom:14px">可选</span>
+        </div>
+      </div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:16px;height:16px"><polyline points="20 6 9 17 4 12"/></svg>
+        立即注册
+      </button>
+    </div>
+
+    <!-- 设置卡片 -->
+    <div style="display:flex;flex-direction:column;gap:1.5rem">
+      <div class="card">
+        <div class="card-title">
+          <div class="card-icon card-icon-orange" style="width:32px;height:32px;border-radius:9px;margin:0">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/></svg>
+          </div>
+          系统设置
+        </div>
+        <div class="toggle-list">
+          <div class="toggle-item">
+            <div class="toggle-info">
+              <div class="toggle-name">深色模式</div>
+              <div class="toggle-desc">切换界面配色主题</div>
+            </div>
+            <label class="switch"><input type="checkbox"><span class="switch-track"></span></label>
+          </div>
+          <div class="toggle-item">
+            <div class="toggle-info">
+              <div class="toggle-name">推送通知</div>
+              <div class="toggle-desc">接收系统实时提醒</div>
+            </div>
+            <label class="switch"><input type="checkbox" checked><span class="switch-track"></span></label>
+          </div>
+          <div class="toggle-item">
+            <div class="toggle-info">
+              <div class="toggle-name">数据同步</div>
+              <div class="toggle-desc">自动同步至云端</div>
+            </div>
+            <label class="switch"><input type="checkbox" checked><span class="switch-track"></span></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <div class="card-icon card-icon-teal" style="width:32px;height:32px;border-radius:9px;margin:0">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          </div>
+          性能指标
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-header"><span class="progress-name">CPU 占用</span><span class="progress-val">72%</span></div>
+          <div class="progress-bar"><div class="progress-fill fill-blue" style="width:72%"></div></div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-header"><span class="progress-name">内存使用</span><span class="progress-val">58%</span></div>
+          <div class="progress-bar"><div class="progress-fill fill-green" style="width:58%"></div></div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-header"><span class="progress-name">磁盘 I/O</span><span class="progress-val">34%</span></div>
+          <div class="progress-bar"><div class="progress-fill fill-orange" style="width:34%"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 状态提示 -->
+  <div class="section-header anim-delay-5">
+    <h2>状态反馈</h2>
+    <span class="section-tag">Alerts</span>
+  </div>
+
+  <div class="anim-delay-5" style="display:flex;flex-direction:column;gap:10px;margin-bottom:2rem">
+    <div class="alert alert-success">
+      <div class="alert-icon-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <div>
+        <div class="alert-title">操作成功！</div>
+        您的配置已保存并生效，变更将在 30 秒内同步到所有节点。
+      </div>
+    </div>
+    <div class="alert alert-warning">
+      <div class="alert-icon-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      </div>
+      <div>
+        <div class="alert-title">磁盘空间不足</div>
+        当前剩余 12GB，建议清理旧日志文件以确保系统稳定运行。
+      </div>
+    </div>
+    <div class="alert alert-error">
+      <div class="alert-icon-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+      </div>
+      <div>
+        <div class="alert-title">连接超时</div>
+        无法连接到主数据库，请检查网络配置或联系运维团队处理。
+      </div>
+    </div>
+  </div>
+
+  <!-- 按钮展示 -->
+  <div class="section-header anim-scale">
+    <h2>按钮系统</h2>
+    <span class="section-tag">Buttons</span>
+  </div>
+
+  <div class="card anim-scale" style="margin-bottom:1.5rem">
+    <div class="btn-group">
+      <button class="btn btn-primary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:15px;height:15px"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+        主要按钮
+      </button>
+      <button class="btn btn-secondary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px;height:15px"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        次要按钮
+      </button>
+      <button class="btn btn-ghost">幽灵按钮</button>
+      <button class="btn btn-primary btn-sm">小尺寸</button>
+      <button class="btn btn-secondary btn-sm">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        详情
+      </button>
+      <button class="btn btn-primary btn-lg" onclick="openModal()">打开模态框 →</button>
+    </div>
+  </div>
+
+</main>
+
+<!-- 模态框 -->
+<div class="modal-overlay" id="modal" onclick="closeModal(event)" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">🎉 下载 Lumina</div>
+      <button class="modal-close" onclick="closeModal()" aria-label="关闭">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      选择您偏好的安装方式，开始使用 Lumina 设计系统。支持 npm、yarn 等主流包管理工具。
+      <div style="background:rgba(241,245,249,0.8);border-radius:10px;padding:12px 16px;margin-top:14px;font-family:monospace;font-size:13px;color:#1e293b;border:1px solid rgba(203,213,225,0.5)">
+        npm install lumina-ui
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal()">取消</button>
+      <button class="btn btn-primary btn-sm">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:14px;height:14px"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+        确认下载
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+function openModal() {
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal(e) {
+  if (!e || e.target === document.getElementById('modal')) {
+    document.getElementById('modal').classList.remove('open');
+  }
+}
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') closeModal();
+});
+
+// 标签页切换
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', function() {
+    this.closest('.tabs').querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+
+// 迷你图表交互
+document.querySelectorAll('.mini-bar').forEach(bar => {
+  bar.addEventListener('click', function() {
+    this.closest('.mini-chart').querySelectorAll('.mini-bar').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+
+// 进度条动画入场
+setTimeout(() => {
+  document.querySelectorAll('.progress-fill').forEach(fill => {
+    const w = fill.style.width;
+    fill.style.width = '0';
+    setTimeout(() => { fill.style.width = w; }, 100);
+  });
+}, 400);
+</script>
+</body>
+</html>
